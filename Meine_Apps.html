@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html class="light" lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meine Apps</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="p5.min.js"></script>
+  <style>
+    /* Fallback, falls die externe styles.css nicht geladen wird */
+    .item {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid #ddd;
+      align-items: flex-start;
+    }
+    .item .content-image {
+      max-width: 220px;
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .item-details {
+      flex: 1;
+    }
+    .item-details h2 {
+      margin-top: 0;
+      margin-bottom: 0.4rem;
+    }
+    .highlights-box {
+      margin: 1.5rem 0;
+      padding: 0.8rem 1rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    @media (max-width: 600px) {
+      .item {
+        flex-direction: column;
+      }
+      .item .content-image {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="avatar-widget-container avatar-bottom-left">
+    <a href="index.html" id="avatar-link" class="avatar-link-wrapper" style="display: block;">
+      <div id="avatar-animation-holder"></div>
+    </a>
+  </div>
+
+  <button id="theme-toggle">Modus wechseln</button>
+
+  <script>
+    const button = document.getElementById('theme-toggle');
+    const modes = ['dark', 'light', 'spooky'];
+    let currentModeIndex = 0;
+
+    if (document.documentElement.classList.contains('light')) {
+        currentModeIndex = 1;
+    }
+
+    let currentP5Instance = null;
+
+    function switchAvatarAnimation(mode) {
+      if (currentP5Instance) {
+        currentP5Instance.remove();
+        currentP5Instance = null;
+      }
+      
+      const holder = document.getElementById('avatar-animation-holder');
+      if (holder) holder.innerHTML = '';
+
+      if (mode === 'spooky') {
+        currentP5Instance = new p5(hypnoBlackSketch);
+      } else {
+        currentP5Instance = new p5(avatarSketch);
+      }
+    }
+
+    button.addEventListener('click', () => {
+        currentModeIndex = (currentModeIndex + 1) % modes.length;
+        const currentMode = modes[currentModeIndex];
+
+        document.documentElement.classList.remove('light');
+        document.body.classList.remove('spooky');
+
+        if (currentMode === 'light') {
+            document.documentElement.classList.add('light');
+            button.textContent = "Modus: Hell";
+        } else if (currentMode === 'spooky') {
+            document.body.classList.add('spooky');
+            button.textContent = "Modus: Spooky";
+        } else {
+            button.textContent = "Modus: Dunkel";
+        }
+
+        switchAvatarAnimation(currentMode);
+    });
+  </script>
+  
+  <div class="container">
+    
+    <h1>Meine Apps</h1>
+    
+    <div class="highlights-box">
+      <h5>Kategorien:</h5>
+      <p style="text-align: right;">
+        <a href="#android">Android Apps</a> · 
+        <a href="#web">Web-Apps</a> · 
+        <a href="#grafik">Grafik Utilities</a>
+      </p>
+    </div>
+
+    <h2 id="android">Android Apps</h2>
+
+    <section class="item" id="sigillplayer">
+      <div class="item-details">
+        <h3>SigillPlayer</h3>
+        <p>
+          Interaktiver Editor für Android, mit dem sich aus Texten magische Siegel (Sigille) 
+          in Kreis- oder Quadrat-Anordnung erzeugen, animieren und als PNG exportieren lassen.
+        </p>
+        <p>
+          <a href="https://github.com/khz-66/SigillPlayer" target="_blank" rel="noopener">GitHub →</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="item" id="uniwriter">
+      <div class="item-details">
+        <h3>UniWriter</h3>
+        <p>
+          Bildbasierter Text- und Zeichen-Editor für Android. Eigene Schriftsysteme, 
+          Symbole oder Grafiken (PNG) können flexibel kombiniert und als PNG-Grafik 
+          oder HTML-Dokument exportiert werden.
+        </p>
+        <p>
+          <a href="https://github.com/khz-66/Uniwriter" target="_blank" rel="noopener">GitHub →</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="item" id="universaltarot">
+      <div class="item-details">
+        <h3>UniversalTarot</h3>
+        <p>
+          Tarot-App für Android. Durch Schütteln können bis zu fünf Karten gezogen 
+          und auf Wunsch Hinweise zur Deutung eingeblendet werden. Eigene Kartenbilder 
+          möglich (inkl. Rider-Waite Tarot von Pamela Colman Smith).
+        </p>
+        <p>
+          <a href="https://github.com/khz-66/UniversalTarot" target="_blank" rel="noopener">GitHub →</a>
+        </p>
+      </div>
+    </section>
+
+    <h2 id="web">Web-Apps</h2>
+
+    <section class="item" id="malachim_writer">
+      <div class="item-details">
+        <h3>malachim_writer</h3>
+        <p>
+          Schreibprogramm für die okkulte Malachim „Schrift der Engel“ von Agrippa von Nettesheim. 
+          Es können auch hebräische Buchstaben dargestellt werden.
+        </p>
+        <p>
+          <a href="https://khz-66.github.io/malachim_writer/" target="_blank" rel="noopener">Demo →</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="item" id="dusk">
+      <div class="item-details">
+        <h3>Dusk</h3>
+        <p>
+          WebApp zur Visualisierung der Dämmerung / Helligkeit nach Sonnenuntergang.
+        </p>
+        <p>
+          <a href="https://khz-66.github.io/Dusk/" target="_blank" rel="noopener">Demo →</a>
+        </p>
+      </div>
+    </section>
+
+    <h2 id="grafik">Grafik Utility Web-Apps</h2>
+
+    <section class="item" id="bgremover">
+      <a href="https://khz-66.github.io/BGRemover/" target="_blank" rel="noopener" class="has-play">
+        <img src="Pasted image 20261201091154.jpg" alt="BGRemover" class="content-image">
+      </a>
+      <div class="item-details">
+        <h3>BGRemover</h3>
+        <p>
+          Macht den Hintergrund von einer oder mehreren Bilddateien transparent 
+          und speichert das Ergebnis im Download-Verzeichnis.
+        </p>
+        
+      </div>
+    </section>
+
+    <section class="item" id="canvas">
+      <a href="https://khz-66.github.io/Canvas/" target="_blank" rel="noopener" class="has-play">
+        <img src="Pasted image 20261201091309.png" alt="Canvas" class="content-image">
+      </a>
+      <div class="item-details">
+        <h3>Canvas</h3>
+        <p>
+          Erzeugt einfarbige oder transparente Hintergründe als PNG-Grafiken 
+          in beliebiger Pixelgröße und speichert das Ergebnis unter Downloads.
+        </p>
+        
+      </div>
+    </section>
+
+    <section class="item" id="cropper">
+      <a href="https://khz-66.github.io/Cropper/" target="_blank" rel="noopener" class="has-play">
+        <img src="Pasted image 20261201091421.jpg" alt="Cropper" class="content-image">
+      </a>
+      <div class="item-details">
+        <h3>Cropper</h3>
+        <p>
+          Entfernt einfarbige Bildränder automatisch und speichert die zugeschnittenen 
+          Dateien im Download-Verzeichnis.
+        </p>
+        
+      </div>
+    </section>
+
+    <section class="item" id="cutter">
+      <a href="https://khz-66.github.io/Cutter/" target="_blank" rel="noopener" class="has-play">
+        <img src="Pasted image 20261201091525.jpg" alt="Cutter" class="content-image">
+      </a>
+      <div class="item-details">
+        <h3>Cutter</h3>
+        <p>
+          Erkennt Motive oder Elemente aus Bildern automatisch, grenzt sie auf einen 
+          gewählten Bereich ein und speichert sie als einzelne PNG-Dateien oder 
+          gebündelt als ZIP-Archiv ins Download-Verzeichnis.
+        </p>
+        
+      </div>
+    </section>
+
+    <section class="item" id="extender">
+      <a href="https://khz-66.github.io/Extender/" target="_blank" rel="noopener" class="has-play">
+        <img src="Pasted image 20261201091636.jpg" alt="Extender" class="content-image">
+      </a>
+      <div class="item-details">
+        <h3>Extender</h3>
+        <p>
+          Erweitert Bildränder auf einer oder mehreren Seiten und speichert 
+          bearbeitete Bilder im Download-Verzeichnis.
+        </p>
+        
+      </div>
+    </section>
+
+    <section class="item" id="inverter">
+      <a href="https://khz-66.github.io/Inverter/" target="_blank" rel="noopener" class="has-play">
+        <img src="Pasted image 20261201091756.jpg" alt="Inverter" class="content-image">
+      </a>
+      <div class="item-details">
+        <h3>Inverter</h3>
+        <p>
+          Invertiert die Farben von Bilddateien und erzeugt ein fotografisches Negativ.
+        </p>
+        
+      </div>
+    </section>
+
+    <section class="item" id="compressor">
+      <a href="https://khz-66.github.io/Compressor/" target="_blank" rel="noopener" class="has-play">
+        <img src="Pasted image 20261201091858.jpg" alt="Compressor" class="content-image">
+      </a>
+      <div class="item-details">
+        <h3>Compressor</h3>
+        <p>
+          Verkleinert Bilddateien wahlweise durch Dateikompression oder Änderung 
+          der Bildabmessungen und speichert die Dateien im Download-Verzeichnis.
+        </p>
+        
+      </div>
+    </section>
+
+    <section class="item" id="raster">
+      <a href="https://khz-66.github.io/Raster/" target="_blank" rel="noopener" class="has-play">
+        <img src="Pasted image 20261201091015.jpg" alt="Raster" class="content-image">
+      </a>
+      <div class="item-details">
+        <h3>Raster</h3>
+        
+      </div>
+    </section>
+
+    <div class="header-footer"></div>
+  </div>
+  
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const avatarLink = document.getElementById('avatar-link');
+    
+      if (avatarLink) {
+        const urlParams = new URLSearchParams(window.location.search);
+        const hatWeiterleitungParam = urlParams.get('weiterleitung') === 'ja';
+        const kamDirektVonIndexVoll = document.referrer.includes('index_voll.html');
+
+        if (hatWeiterleitungParam || kamDirektVonIndexVoll) {
+            sessionStorage.setItem('kommtVonIndexVoll', 'true');
+        }
+
+        if (sessionStorage.getItem('kommtVonIndexVoll') === 'true') {
+            avatarLink.href = "index_voll.html";
+        }
+      }
+
+      const initialMode = document.body.classList.contains('spooky') ? 'spooky' : (document.documentElement.classList.contains('light') ? 'light' : 'dark');
+      switchAvatarAnimation(initialMode);
+    });
+
+    // --- ANIMATION 1: Standard-Avatar ---
+    const avatarSketch = (p) => {
+      let img;
+      let blinkTimer = 0;
+      let pauseTimer = 0;       
+      let isBlinking = false;
+      let doubleBlinkQueue = false; 
+      let nextBlinkFrame = 200;     
+
+      p.preload = () => {
+        img = p.loadImage('me.jpg'); 
+      };
+
+      p.setup = () => {
+        let canvas = p.createCanvas(350, 350);
+        canvas.parent('avatar-animation-holder');
+      };
+
+      p.draw = () => {
+        p.clear();
+        p.image(img, 0, 0, p.width, p.height);
+
+        if (p.frameCount >= nextBlinkFrame && !isBlinking && pauseTimer <= 0) {
+          isBlinking = true;
+          blinkTimer = 10; 
+          doubleBlinkQueue = p.random(1) < 0.1; 
+          nextBlinkFrame = p.frameCount + p.floor(p.random(200, 250));
+        }
+
+        if (isBlinking) {
+          blinkEyes();
+          blinkTimer--;
+          
+          if (blinkTimer <= 0) {
+            isBlinking = false;
+            if (doubleBlinkQueue) {
+              doubleBlinkQueue = false; 
+              pauseTimer = 6; 
+            }
+          }
+        }
+    
+        if (pauseTimer > 0) {
+          pauseTimer--;
+          if (pauseTimer === 0) {
+            isBlinking = true;
+            blinkTimer = 10;
+          }
+        }
+       
+        p.stroke(0);          
+        p.strokeWeight(6);    
+        p.fill(183, 189, 189);          
+        p.ellipse(175, 185, 170, 120);
+      };
+
+      function blinkEyes() {
+        p.push(); 
+        p.stroke(0);          
+        p.strokeWeight(6);    
+        p.fill(183, 189, 189);          
+
+        p.ellipse(135, 115, 70, 70); 
+        p.ellipse(205, 115, 75, 75); 
+
+        p.strokeWeight(5);
+        p.line(130, 115, 174, 115); 
+        p.line(176, 115, 220, 115); 
+        p.pop(); 
+      }
+    };
+
+    // --- ANIMATION 2: Hypno Black Avatar ---
+    const hypnoBlackSketch = (p) => {
+      let img;
+      let cBlue, cGreen, cYellow;
+      const CYCLE_DURATION = 1500; 
+      const THRESHOLD = 60; 
+
+      p.preload = () => {
+        img = p.loadImage('him.jpg'); 
+      };
+
+      p.setup = () => {
+        let canvas = p.createCanvas(350, 350);
+        canvas.parent('avatar-animation-holder');
+        
+        cBlue = p.color(0, 162, 232);
+        cGreen = p.color(0, 255, 0);
+        cYellow = p.color(255, 255, 0);
+        p.frameRate(60);
+      };
+
+      p.draw = () => {
+        p.clear();
+
+        let progress = (p.millis() % CYCLE_DURATION) / CYCLE_DURATION;
+        let virtualPhase = progress * 3;
+        let currentPhase = p.floor(virtualPhase); 
+        let amt = virtualPhase % 1;             
+
+        let smoothAmt = (1 - p.cos(amt * p.PI)) / 2;
+        let currentInnerColor, currentOuterColor;
+
+        if (currentPhase === 0) {
+            currentInnerColor = p.lerpColor(cBlue, cYellow, smoothAmt);
+            currentOuterColor = p.lerpColor(cGreen, cBlue, smoothAmt);
+        } else if (currentPhase === 1) {
+            currentInnerColor = p.lerpColor(cYellow, cGreen, smoothAmt);
+            currentOuterColor = p.lerpColor(cBlue, cYellow, smoothAmt);
+        } else {
+            currentInnerColor = p.lerpColor(cGreen, cBlue, smoothAmt);
+            currentOuterColor = p.lerpColor(cYellow, cGreen, smoothAmt);
+        }
+
+        let currentImg = img.get();
+        currentImg.loadPixels();
+
+        let targetInnerR = p.red(currentInnerColor);
+        let targetInnerG = p.green(currentInnerColor);
+        let targetInnerB = p.blue(currentInnerColor);
+
+        let targetOuterR = p.red(currentOuterColor);
+        let targetOuterG = p.green(currentOuterColor);
+        let targetOuterB = p.blue(currentOuterColor);
+
+        for (let i = 0; i < currentImg.pixels.length; i += 4) {
+            let r = currentImg.pixels[i];
+            let g = currentImg.pixels[i + 1];
+            let b = currentImg.pixels[i + 2];
+
+            if (colorMatch(r, g, b, 0, 162, 232)) {
+                currentImg.pixels[i]     = targetInnerR;
+                currentImg.pixels[i + 1] = targetInnerG;
+                currentImg.pixels[i + 2] = targetInnerB;
+            }
+            else if (colorMatch(r, g, b, 0, 255, 0)) {
+                currentImg.pixels[i]     = targetOuterR;
+                currentImg.pixels[i + 1] = targetOuterG;
+                currentImg.pixels[i + 2] = targetOuterB;
+            }
+        }
+
+        currentImg.updatePixels();
+        p.image(currentImg, 0, 0, p.width, p.height);
+      };
+
+      function colorMatch(r, g, b, tr, tg, tb) {
+          let d = p.dist(r, g, b, tr, tg, tb);
+          return d < THRESHOLD;
+      }
+    };
+  </script>
+</body>
+</html>
