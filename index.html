@@ -33,7 +33,7 @@
   </div>
   <!--
   <button id="theme-toggle">Modus wechseln</button>
-  -->
+
   <script>
     const button = document.getElementById('theme-toggle');
     const modes = ['dark', 'light', 'spooky'];
@@ -43,46 +43,25 @@
         currentModeIndex = 1;
     }
 
-    let currentP5Instance = null;
+    button.addEventListener('click', () => {
+        currentModeIndex = (currentModeIndex + 1) % modes.length;
+        const currentMode = modes[currentModeIndex];
 
-    function switchAvatarAnimation(mode) {
-      if (currentP5Instance) {
-        currentP5Instance.remove();
-        currentP5Instance = null;
-      }
-      
-      const holder = document.getElementById('avatar-animation-holder');
-      if (holder) holder.innerHTML = '';
+        document.documentElement.classList.remove('light');
+        document.body.classList.remove('spooky');
 
-      if (mode === 'spooky') {
-        currentP5Instance = new p5(hypnoBlackSketch);
-      } else {
-        currentP5Instance = new p5(avatarSketch);
-      }
-    }
-
-    if (button) {
-      button.addEventListener('click', () => {
-          currentModeIndex = (currentModeIndex + 1) % modes.length;
-          const currentMode = modes[currentModeIndex];
-
-          document.documentElement.classList.remove('light');
-          document.body.classList.remove('spooky');
-
-          if (currentMode === 'light') {
-              document.documentElement.classList.add('light');
-              button.textContent = "Modus: Hell";
-          } else if (currentMode === 'spooky') {
-              document.body.classList.add('spooky');
-              button.textContent = "Modus: Spooky";
-          } else {
-              button.textContent = "Modus: Dunkel";
-          }
-
-          switchAvatarAnimation(currentMode);
-      });
-    }
+        if (currentMode === 'light') {
+            document.documentElement.classList.add('light');
+            button.textContent = "Modus: Hell";
+        } else if (currentMode === 'spooky') {
+            document.body.classList.add('spooky');
+            button.textContent = "Modus: Spooky";
+        } else {
+            button.textContent = "Modus: Dunkel";
+        }
+    });
   </script>
+  -->
   
   <div class="container">
     
@@ -133,6 +112,11 @@
           Interaktiver Editor für Android, mit dem sich aus Texten magische Siegel (Sigille) 
           in Kreis- oder Quadrat-Anordnung erzeugen, animieren und als PNG exportieren lassen.
         </p>
+
+        <figure class="image-figure">
+        <img src="sigilplayer.jpg" alt="Neues Bild" loading="lazy" onerror="this.style.display='none';">
+        </figure>
+        
         <p>
           <a href="https://github.com/khz-66/SigillPlayer" target="_blank" rel="noopener">APK Installationsdatei</a>
         </p>
@@ -165,7 +149,11 @@
     </section>
 
     <section class="item" id="universaltarot">
-      <img src="Screenshot_20261201_152443.jpg" alt="UniversalTarot" class="content-image" loading="lazy">
+      
+      <figure class="image-figure">
+        <img src="universaltarot.jpg" alt="Neues Bild" loading="lazy" onerror="this.style.display='none';">
+      </figure>
+      
       <div class="item-details">
         <h3>UniversalTarot</h3>
         <p>
@@ -384,69 +372,99 @@
   </div>
   
   <script>
+    // ----------------------------------------------------------------------
+    // Session- & Avatar-Link Logik
+    // ----------------------------------------------------------------------
     document.addEventListener("DOMContentLoaded", () => {
-      const avatarLink = document.getElementById('avatar-link');
-    
-      if (avatarLink) {
-        const urlParams = new URLSearchParams(window.location.search);
-        const hatWeiterleitungParam = urlParams.get('weiterleitung') === 'ja';
-        const kamDirektVonIndexVoll = document.referrer.includes('index_voll.html');
+        const avatarLink = document.getElementById('avatar-link');
+        
+        if (avatarLink) {
+            const urlParams = new URLSearchParams(window.location.search);
+            const hatWeiterleitungParam = urlParams.get('weiterleitung') === 'ja';
+            const kamDirektVonIndexVoll = document.referrer.includes('index_voll.html');
 
-        if (hatWeiterleitungParam || kamDirektVonIndexVoll) {
-            sessionStorage.setItem('kommtVonIndexVoll', 'true');
+            if (hatWeiterleitungParam || kamDirektVonIndexVoll) {
+                sessionStorage.setItem('kommtVonIndexVoll', 'true');
+            }
+
+            const istAktiviertFuerSession = sessionStorage.getItem('kommtVonIndexVoll') === 'true';
+
+            if (istAktiviertFuerSession) {
+                avatarLink.href = "https://khz-66.github.io/index_voll.html#apps";
+            }
         }
-
-        if (sessionStorage.getItem('kommtVonIndexVoll') === 'true') {
-            avatarLink.href = "index_voll.html";
-        }
-      }
-
-      const initialMode = document.body.classList.contains('spooky') ? 'spooky' : (document.documentElement.classList.contains('light') ? 'light' : 'dark');
-      switchAvatarAnimation(initialMode);
     });
 
-    // --- ANIMATION 1: Standard-Avatar ---
+    // ----------------------------------------------------------------------
+    // P5.js Avatar Sketch
+    // ----------------------------------------------------------------------
+    // Schalter für leichten Wechsel: true = Frosch-Grafik, false = ursprüngliche Avatar-Animation
+    const USE_FROG_AVATAR = true;
+    const FROG_IMAGE_SRC = 'frog_accor_transp.png';
+
     const avatarSketch = (p) => {
       let img;
+      let frogImg;
       let blinkTimer = 0;
-      let pauseTimer = 0;       
+      let pauseTimer = 0;
       let isBlinking = false;
-      let doubleBlinkQueue = false; 
-      let nextBlinkFrame = 200;     
+      let doubleBlinkQueue = false;
+      let nextBlinkFrame = 200;
 
       p.preload = () => {
-        img = p.loadImage('me.jpg'); 
+        if (USE_FROG_AVATAR) {
+          frogImg = p.loadImage(FROG_IMAGE_SRC);
+        } else {
+          img = p.loadImage('me.jpg');
+        }
       };
 
       p.setup = () => {
         let canvas = p.createCanvas(350, 350);
         canvas.parent('avatar-animation-holder');
+        p.imageMode(p.CORNER);
       };
 
       p.draw = () => {
         p.clear();
+
+        if (USE_FROG_AVATAR) {
+          if (!frogImg) return;
+
+          // Sanftes Leuchten/Pulsieren (optional, leicht reversibel)
+          let pulse = 1 + 0.02 * p.sin(p.frameCount * 0.05);
+          let w = p.width * pulse;
+          let h = p.height * pulse;
+          let x = (p.width - w) / 2;
+          let y = (p.height - h) / 2;
+
+          p.image(frogImg, x, y, w, h);
+          return;
+        }
+
+        // --- Ursprüngliche Animation (unverändert erhalten) ---
         p.image(img, 0, 0, p.width, p.height);
 
         if (p.frameCount >= nextBlinkFrame && !isBlinking && pauseTimer <= 0) {
           isBlinking = true;
-          blinkTimer = 10; 
-          doubleBlinkQueue = p.random(1) < 0.1; 
+          blinkTimer = 10;
+          doubleBlinkQueue = p.random(1) < 0.1;
           nextBlinkFrame = p.frameCount + p.floor(p.random(200, 250));
         }
 
         if (isBlinking) {
           blinkEyes();
           blinkTimer--;
-          
+
           if (blinkTimer <= 0) {
             isBlinking = false;
             if (doubleBlinkQueue) {
-              doubleBlinkQueue = false; 
-              pauseTimer = 6; 
+              doubleBlinkQueue = false;
+              pauseTimer = 6;
             }
           }
         }
-    
+
         if (pauseTimer > 0) {
           pauseTimer--;
           if (pauseTimer === 0) {
@@ -454,109 +472,31 @@
             blinkTimer = 10;
           }
         }
-       
-        p.stroke(0);          
-        p.strokeWeight(6);    
-        p.fill(183, 189, 189);          
+
+        p.stroke(0);
+        p.strokeWeight(6);
+        p.fill(183, 189, 189);
         p.ellipse(175, 185, 170, 120);
       };
 
       function blinkEyes() {
-        p.push(); 
-        p.stroke(0);          
-        p.strokeWeight(6);    
-        p.fill(183, 189, 189);          
+        p.push();
+        p.stroke(0);
+        p.strokeWeight(6);
+        p.fill(183, 189, 189);
 
-        p.ellipse(135, 115, 70, 70); 
-        p.ellipse(205, 115, 75, 75); 
+        p.ellipse(135, 115, 70, 70);
+        p.ellipse(205, 115, 75, 75);
 
         p.strokeWeight(5);
-        p.line(130, 115, 174, 115); 
-        p.line(176, 115, 220, 115); 
-        p.pop(); 
+        p.line(130, 115, 174, 115);
+        p.line(176, 115, 220, 115);
+
+        p.pop();
       }
     };
 
-    // --- ANIMATION 2: Hypno Black Avatar ---
-    const hypnoBlackSketch = (p) => {
-      let img;
-      let cBlue, cGreen, cYellow;
-      const CYCLE_DURATION = 1500; 
-      const THRESHOLD = 60; 
-
-      p.preload = () => {
-        img = p.loadImage('him.jpg'); 
-      };
-
-      p.setup = () => {
-        let canvas = p.createCanvas(350, 350);
-        canvas.parent('avatar-animation-holder');
-        
-        cBlue = p.color(0, 162, 232);
-        cGreen = p.color(0, 255, 0);
-        cYellow = p.color(255, 255, 0);
-        p.frameRate(60);
-      };
-
-      p.draw = () => {
-        p.clear();
-
-        let progress = (p.millis() % CYCLE_DURATION) / CYCLE_DURATION;
-        let virtualPhase = progress * 3;
-        let currentPhase = p.floor(virtualPhase); 
-        let amt = virtualPhase % 1;             
-
-        let smoothAmt = (1 - p.cos(amt * p.PI)) / 2;
-        let currentInnerColor, currentOuterColor;
-
-        if (currentPhase === 0) {
-            currentInnerColor = p.lerpColor(cBlue, cYellow, smoothAmt);
-            currentOuterColor = p.lerpColor(cGreen, cBlue, smoothAmt);
-        } else if (currentPhase === 1) {
-            currentInnerColor = p.lerpColor(cYellow, cGreen, smoothAmt);
-            currentOuterColor = p.lerpColor(cBlue, cYellow, smoothAmt);
-        } else {
-            currentInnerColor = p.lerpColor(cGreen, cBlue, smoothAmt);
-            currentOuterColor = p.lerpColor(cYellow, cGreen, smoothAmt);
-        }
-
-        let currentImg = img.get();
-        currentImg.loadPixels();
-
-        let targetInnerR = p.red(currentInnerColor);
-        let targetInnerG = p.green(currentInnerColor);
-        let targetInnerB = p.blue(currentInnerColor);
-
-        let targetOuterR = p.red(currentOuterColor);
-        let targetOuterG = p.green(currentOuterColor);
-        let targetOuterB = p.blue(currentOuterColor);
-
-        for (let i = 0; i < currentImg.pixels.length; i += 4) {
-            let r = currentImg.pixels[i];
-            let g = currentImg.pixels[i + 1];
-            let b = currentImg.pixels[i + 2];
-
-            if (colorMatch(r, g, b, 0, 162, 232)) {
-                currentImg.pixels[i]     = targetInnerR;
-                currentImg.pixels[i + 1] = targetInnerG;
-                currentImg.pixels[i + 2] = targetInnerB;
-            }
-            else if (colorMatch(r, g, b, 0, 255, 0)) {
-                currentImg.pixels[i]     = targetOuterR;
-                currentImg.pixels[i + 1] = targetOuterG;
-                currentImg.pixels[i + 2] = targetOuterB;
-            }
-        }
-
-        currentImg.updatePixels();
-        p.image(currentImg, 0, 0, p.width, p.height);
-      };
-
-      function colorMatch(r, g, b, tr, tg, tb) {
-          let d = p.dist(r, g, b, tr, tg, tb);
-          return d < THRESHOLD;
-      }
-    };
+    new p5(avatarSketch);
   </script>
 </body>
 </html>
